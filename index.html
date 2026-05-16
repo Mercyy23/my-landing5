@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUMIÈRE — Клиника эстетической косметологии</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            beige: { 50: '#FDF8F0', 100: '#FAF0E4', 200: '#F5E6D0', 300: '#EDD5B8' },
+            blush: { 50: '#FFF5F6', 100: '#FCE8EB', 200: '#F8D0D6', 300: '#F0B0BA', 400: '#E8909E' },
+            gold: { 200: '#E8D5A0', 300: '#D4BC82', 400: '#C4A862', 500: '#B8974E' },
+          },
+          fontFamily: {
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            display: ['"Cormorant Garamond"', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body { font-family: 'Inter', sans-serif; font-weight: 300; }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .fade-up.delay-1 { transition-delay: 0.12s; }
+    .fade-up.delay-2 { transition-delay: 0.24s; }
+    .fade-up.delay-3 { transition-delay: 0.36s; }
+    .fade-up.delay-4 { transition-delay: 0.48s; }
+    .fade-up.delay-5 { transition-delay: 0.60s; }
+
+    .gold-border {
+      border: 1px solid #D4BC82;
+    }
+    .gold-border-thin {
+      border: 0.5px solid rgba(212, 188, 130, 0.5);
+    }
+
+    .hero-overlay {
+      background: linear-gradient(
+        135deg,
+        rgba(253, 248, 240, 0.92) 0%,
+        rgba(252, 232, 235, 0.75) 50%,
+        rgba(253, 248, 240, 0.60) 100%
+      );
+    }
+
+    .shimmer {
+      background: linear-gradient(110deg, transparent 33%, rgba(212, 188, 130, 0.15) 50%, transparent 67%);
+      background-size: 300% 100%;
+      animation: shimmer 3s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -100% 0; }
+    }
+
+    .line-reveal {
+      width: 0;
+      transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .line-reveal.visible {
+      width: 60px;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #FDF8F0; }
+    ::-webkit-scrollbar-thumb { background: #D4BC82; border-radius: 3px; }
+
+    .price-row:hover .price-line {
+      width: 100%;
+    }
+    .price-line {
+      width: 0;
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .specialist-card:hover img {
+      transform: scale(1.04);
+    }
+
+    .review-card {
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
+    }
+    .review-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(212, 188, 130, 0.12);
+    }
+
+    .btn-gold {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-gold::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%; width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.6s ease;
+    }
+    .btn-gold:hover::after {
+      left: 100%;
+    }
+
+    .form-input {
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(8px);
+      border: 0.5px solid rgba(212, 188, 130, 0.4);
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .form-input:focus {
+      border-color: #D4BC82;
+      box-shadow: 0 0 0 3px rgba(212, 188, 130, 0.15);
+      background: rgba(255, 255, 255, 0.8);
+      outline: none;
+    }
+    .form-input::placeholder {
+      color: #a8a29e;
+      font-weight: 300;
+    }
+
+    .success-checkmark {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 2px solid #D4BC82;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: scaleIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes scaleIn {
+      0% { transform: scale(0); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes checkDraw {
+      0% { stroke-dashoffset: 24; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .check-path {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      animation: checkDraw 0.5s 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .form-success {
+      animation: fadeInUp 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes fadeInUp {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    select.form-input {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23D4BC82' stroke-width='1'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+    }
+  </style>
+</head>
+
+<body class="bg-beige-50 text-stone-700">
+
+  <!-- ===== NAVBAR ===== -->
+  <nav id="navbar" class="fixed top-0 w-full z-50 transition-all duration-700">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10 flex items-center justify-between h-20">
+      <a href="#" class="font-display text-2xl lg:text-3xl font-light tracking-[0.25em] text-gold-400 transition-colors duration-300">
+        LUMIÈRE
+      </a>
+      <div class="hidden md:flex items-center gap-10">
+        <a href="#services" class="text-xs tracking-[0.2em] uppercase font-light text-stone-500 hover:text-gold-400 transition-colors duration-300">Услуги</a>
+        <a href="#specialists" class="text-xs tracking-[0.2em] uppercase font-light text-stone-500 hover:text-gold-400 transition-colors duration-300">Специалисты</a>
+        <a href="#reviews" class="text-xs tracking-[0.2em] uppercase font-light text-stone-500 hover:text-gold-400 transition-colors duration-300">Отзывы</a>
+        <a href="#instagram" class="text-xs tracking-[0.2em] uppercase font-light text-stone-500 hover:text-gold-400 transition-colors duration-300">Галерея</a>
+        <a href="#book" class="btn-gold ml-2 px-7 py-2.5 gold-border text-xs tracking-[0.2em] uppercase font-light text-gold-400 hover:bg-gold-300 hover:text-white transition-all duration-500">
+          Записаться
+        </a>
+      </div>
+      <button id="mobile-toggle" class="md:hidden flex flex-col gap-1.5 group" aria-label="Меню">
+        <span class="block w-6 h-px bg-gold-400 transition-all duration-300 origin-center" id="bar1"></span>
+        <span class="block w-4 h-px bg-gold-400 transition-all duration-300" id="bar2"></span>
+        <span class="block w-6 h-px bg-gold-400 transition-all duration-300 origin-center" id="bar3"></span>
+      </button>
+    </div>
+    <div id="mobile-menu" class="md:hidden max-h-0 overflow-hidden transition-all duration-700 ease-in-out bg-beige-50/95 backdrop-blur-md">
+      <div class="px-6 py-8 flex flex-col gap-6">
+        <a href="#services" class="mobile-link text-xs tracking-[0.2em] uppercase font-light text-stone-500 hover:text-gold-400">Услуги</a>
+        <a href="#specialists" class="mobile-link text-xs tracking-[0.2em] uppercase font-light text-stone-500 hover:text-gold-400">Специалисты</a>
+        <a href="#reviews" class="mobile-link text-xs tracking-[0.2em] uppercase font-light text-stone-500 hover:text-gold-400">Отзывы</a>
+        <a href="#instagram" class="mobile-link text-xs tracking-[0.2em] uppercase font-light text-stone-500 hover:text-gold-400">Галерея</a>
+        <a href="#book" class="mobile-link btn-gold mt-2 inline-block text-center px-7 py-3 gold-border text-xs tracking-[0.2em] uppercase text-gold-400">Записаться</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="relative min-h-screen flex items-center overflow-hidden">
+    <div class="absolute inset-0">
+      <img
+        src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1920&q=80"
+        alt="Эстетическая процедура"
+        class="w-full h-full object-cover scale-105"
+        style="animation: heroZoom 20s ease-in-out infinite alternate"
+      />
+      <div class="hero-overlay absolute inset-0"></div>
+    </div>
+    <style>
+      @keyframes heroZoom {
+        from { transform: scale(1.05); }
+        to { transform: scale(1.12); }
+      }
+    </style>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 py-32 w-full">
+      <div class="max-w-2xl">
+        <div class="fade-up mb-6">
+          <span class="text-[10px] tracking-[0.4em] uppercase text-gold-400 font-light">Клиника эстетической косметологии</span>
+        </div>
+        <h1 class="fade-up delay-1 font-display text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-light leading-[1.05] text-stone-800">
+          Раскройте<br/>
+          <span class="italic text-blush-400">свою</span><br/>
+          красоту
+        </h1>
+        <div class="fade-up delay-2 mt-8 flex items-center gap-4">
+          <div class="h-px w-12 bg-gold-300"></div>
+          <p class="text-sm font-light leading-relaxed text-stone-500 max-w-sm">
+            Где наука встречается с гармонией. Индивидуальные процедуры для вашей естественной красоты.
+          </p>
+        </div>
+        <div class="fade-up delay-3 mt-10 flex flex-wrap gap-4 items-center">
+          <a href="#book" class="btn-gold inline-flex items-center gap-3 px-10 py-4 bg-gold-300 text-white text-xs tracking-[0.25em] uppercase font-light hover:bg-gold-400 transition-all duration-500">
+            Записаться
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </a>
+          <a href="#services" class="inline-flex items-center gap-2 px-6 py-4 gold-border-thin text-xs tracking-[0.2em] uppercase font-light text-gold-400 hover:bg-blush-50 transition-all duration-500">
+            Наши услуги
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 fade-up delay-5">
+      <div class="w-5 h-9 rounded-full gold-border flex items-start justify-center pt-2">
+        <div class="w-0.5 h-2 bg-gold-300 rounded-full" style="animation: scrollDot 2s ease-in-out infinite"></div>
+      </div>
+    </div>
+    <style>
+      @keyframes scrollDot {
+        0%, 100% { transform: translateY(0); opacity: 1; }
+        50% { transform: translateY(8px); opacity: 0.3; }
+      }
+    </style>
+  </section>
+
+  <!-- ===== SERVICES / PRICING ===== -->
+  <section id="services" class="py-24 lg:py-36">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+
+      <div class="text-center mb-20">
+        <span class="fade-up text-[10px] tracking-[0.4em] uppercase text-gold-400">Что мы предлагаем</span>
+        <h2 class="fade-up delay-1 font-display text-4xl lg:text-6xl font-light mt-4 text-stone-800">Наши услуги</h2>
+        <div class="fade-up delay-2 mx-auto mt-6 h-px w-16 bg-gold-300 line-reveal"></div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-x-20 gap-y-0">
+
+        <div class="fade-up py-6">
+          <h3 class="font-display text-xl lg:text-2xl font-light text-stone-700 mb-6 tracking-wide">Уход за лицом</h3>
+          <div class="space-y-0">
+            <div class="price-row group flex items-baseline justify-between py-4 border-b border-gold-200/40 cursor-default">
+              <div>
+                <span class="font-light text-stone-600 group-hover:text-gold-400 transition-colors duration-300">HydraFacial Deluxe</span>
+                <span class="block text-[11px] text-stone-400 mt-0.5 font-light">Глубокое очищение и увлажнение</span>
+              </div>
+              <span class="font-display text-lg font-light text-gold-400 ml-4 shrink-0">15 000 ₽</span>
+            </div>
+            <div class="price-row group flex items-baseline justify-between py-4 border-b border-gold-200/40 cursor-default">
+              <div>
+                <span class="font-light text-stone-600 group-hover:text-gold-400 transition-colors duration-300">Микротоковый лифтинг</span>
+                <span class="block text-[11px] text-stone-400 mt-0.5 font-light">Безинъекционная подтяжка лица</span>
+              </div>
+              <span class="font-display text-lg font-light text-gold-400 ml-4 shrink-0">18 000 ₽</span>
+            </div>
+            <div class="price-row group flex items-baseline justify-between py-4 border-b border-gold-200/40 cursor-default">
+              <div>
+                <span class="font-light text-stone-600 group-hover:text-gold-400 transition-colors duration-300">Химический пилинг — Glow</span>
+                <span class="block text-[11px] text-stone-400 mt-0.5 font-light">Сияние и обновление кожи</span>
+              </div>
+              <span class="font-display text-lg font-light text-gold-400 ml-4 shrink-0">12 000 ₽</span>
+            </div>
+            <div class="price-row group flex items-baseline justify-between py-4 cursor-default">
+              <div>
+                <span class="font-light text-stone-600 group-hover:text-gold-400 transition-colors duration-300">LED-терапия</span>
+                <span class="block text-[11px] text-stone-400 mt-0.5 font-light">Противовоспалительное омоложение</span>
+              </div>
+              <span class="font-display text-lg font-light text-gold-400 ml-4 shrink-0">7 000 ₽</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fade-up delay-1 py-6">
+          <h3 class="font-display text-xl lg:text-2xl font-light text-stone-700 mb-6 tracking-wide">Инъекции и филлеры</h3>
+          <div class="space-y-0">
+            <div class="price-row group flex items-baseline justify-between py-4 border-b border-gold-200/40 cursor-default">
+              <div>
+                <span class="font-light text-stone-600 group-hover:text-gold-400 transition-colors duration-300">Ботулинотерапия — одна зона</span>
+                <span class="block text-[11px] text-stone-400 mt-0.5 font-light">Разглаживание морщин</span>
+              </div>
+              <span class="font-display text-lg font-light text-gold-400 ml-4 shrink-0">20 000 ₽</span>
+            </div>
+            <div class="price-row group flex items-baseline justify-between py-4 border-b border-gold-200/40 cursor-default">
+              <div>
+                <span class="font-light text-stone-600 group-hover:text-gold-400 transition-colors duration-300">Дермальный филлер — 1 мл</span>
+                <span class="block text-[11px] text-stone-400 mt-0.5 font-light">Восстановление объёма и контуров</span>
+              </div>
+              <span class="font-display text-lg font-light text-gold-400 ml-4 shrink-0">35 000 ₽</span>
+            </div>
+            <div class="price-row group flex items-baseline justify-between py-4 border-b border-gold-200/40 cursor-default">
+              <div>
+                <span class="font-light text-stone-600 group-hover:text-gold-400 transition-colors duration-300">Увеличение губ</span>
+                <span class="block text-[11px] text-stone-400 mt-0.5 font-light">Естественный объём и контур</span>
+              </div>
+              <span class="font-display text-lg font-light text-gold-400 ml-4 shrink-0">30 000 ₽</span>
+            </div>
+            <div class="price-row group flex items-baseline justify-between py-4 cursor-default">
+              <div>
+                <span class="font-light text-stone-600 group-hover:text-gold-400 transition-colors duration-300">Profhilo — биоревитализация</span>
+                <span class="block text-[11px] text-stone-400 mt-0.5 font-light">Глубокое увлажнение и ремоделирование</span>
+              </div>
+              <span class="font-display text-lg font-light text-gold-400 ml-4 shrink-0">40 000 ₽</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fade-up py-6 lg:py-12">
+          <h3 class="font-display text-xl lg:text-2xl font-light text-stone-700 mb-6 tracking-wide">Процедуры для тела</h3>
+          <div class="space-y-0">
+            <div class="price-row group flex items-baseline justify-between py-4 border-b border-gold-200/40 cursor-default">
+              <div>
+                <span class="font-light text-stone-600 group-hover:text-gold-400 transition-colors duration-300">Криолиполиз — малая зона</span>
+                <span class="block text-[11px] text-stone-400 mt-0.5 font-light">Замораживание жировых отложений</span>
+              </div>
+              <span class="font-display text-lg font-light text-gold-400 ml-4 shrink-0">45 000 ₽</span>
+            </div>
+            <div class="price-row group flex items-baseline justify-between py-4 border-b border-gold-200/40 cursor-default">
+              <div>
+                <span class="font-light text-stone-600 group-hover:text-gold-400 transition-colors duration-300">RF-лифтинг тела</span>
+                <span class="block text-[11px] text-stone-400 mt-0.5 font-light">Стимуляция коллагена</span>
+              </div>
+              <span class="font-display text-lg font-light text-gold-400 ml-4 shrink-0">22 000 ₽</span>
+            </div>
+            <div class="price-row group flex items-baseline justify-between py-4 cursor-default">
+              <div>
+                <span class="font-light text-stone-600 group-hover:text-gold-400 transition-colors duration-300">Лимфодренажный массаж</span>
+                <span class="block text-[11px] text-stone-400 mt-0.5 font-light">Детокс и снятие отёчности</span>
+              </div>
+              <span class="font-display text-lg font-light text-gold-400 ml-4 shrink-0">9 000 ₽</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fade-up delay-1 py-6 lg:py-12">
+          <h3 class="font-display text-xl lg:text-2xl font-light text-stone-700 mb-6 tracking-wide">Лазер и аппаратные методики</h3>
+          <div class="space-y-0">
+            <div class="price-row group flex items-baseline justify-between py-4 border-b border-gold-200/40 cursor-default">
+              <div>
+                <span class="font-light text-stone-600 group-hover:text-gold-400 transition-colors duration-300">IPL-фотопреображение</span>
+                <span class="block text-[11px] text-stone-400 mt-0.5 font-light">Коррекция пигментации и купероза</span>
+              </div>
+              <span class="font-display text-lg font-light text-gold-400 ml-4 shrink-0">18 000 ₽</span>
+            </div>
+            <div class="price-row group flex items-baseline justify-between py-4 border-b border-gold-200/40 cursor-default">
+              <div>
+                <span class="font-light text-stone-600 group-hover:text-gold-400 transition-colors duration-300">Фракционный лазер</span>
+                <span class="block text-[11px] text-stone-400 mt-0.5 font-light">Обновление текстуры кожи</span>
+              </div>
+              <span class="font-display text-lg font-light text-gold-400 ml-4 shrink-0">32 000 ₽</span>
+            </div>
+            <div class="price-row group flex items-baseline justify-between py-4 cursor-default">
+              <div>
+                <span class="font-light text-stone-600 group-hover:text-gold-400 transition-colors duration-300">Лазерная эпиляция — полностью</span>
+                <span class="block text-[11px] text-stone-400 mt-0.5 font-light">Перманентное удаление волос</span>
+              </div>
+              <span class="font-display text-lg font-light text-gold-400 ml-4 shrink-0">25 000 ₽</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SPECIALISTS ===== -->
+  <section id="specialists" class="py-24 lg:py-36 bg-blush-50">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+
+      <div class="text-center mb-20">
+        <span class="fade-up text-[10px] tracking-[0.4em] uppercase text-gold-400">Наша команда</span>
+        <h2 class="fade-up delay-1 font-display text-4xl lg:text-6xl font-light mt-4 text-stone-800">Специалисты</h2>
+        <div class="fade-up delay-2 mx-auto mt-6 h-px w-16 bg-gold-300 line-reveal"></div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6">
+
+        <div class="fade-up specialist-card group text-center">
+          <div class="relative overflow-hidden mb-6 aspect-[3/4] gold-border-thin bg-beige-100">
+            <img
+              src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80"
+              alt="Д-р Елена Морозова"
+              class="w-full h-full object-cover transition-transform duration-700"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-beige-50/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+          </div>
+          <h3 class="font-display text-xl font-light text-stone-800">Елена Морозова</h3>
+          <p class="text-[11px] tracking-[0.15em] uppercase text-gold-400 mt-1">Врач-косметолог</p>
+          <p class="text-xs font-light text-stone-400 mt-3 leading-relaxed max-w-[200px] mx-auto">15+ лет в инъекционной косметологии и архитектуре лица</p>
+        </div>
+
+        <div class="fade-up delay-1 specialist-card group text-center">
+          <div class="relative overflow-hidden mb-6 aspect-[3/4] gold-border-thin bg-beige-100">
+            <img
+              src="https://images.unsplash.com/photo-1612349147431-7845a8c4a625?auto=format&fit=crop&w=600&q=80"
+              alt="Д-р Софья Лебедева"
+              class="w-full h-full object-cover transition-transform duration-700"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-beige-50/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+          </div>
+          <h3 class="font-display text-xl font-light text-stone-800">Софья Лебедева</h3>
+          <p class="text-[11px] tracking-[0.15em] uppercase text-gold-400 mt-1">Дерматолог</p>
+          <p class="text-xs font-light text-stone-400 mt-3 leading-relaxed max-w-[200px] mx-auto">Сертифицированный специалист по лазерным методикам</p>
+        </div>
+
+        <div class="fade-up delay-2 specialist-card group text-center">
+          <div class="relative overflow-hidden mb-6 aspect-[3/4] gold-border-thin bg-beige-100">
+            <img
+              src="https://images.unsplash.com/photo-1594824476967-48c8b964ac31?auto=format&fit=crop&w=600&q=80"
+              alt="Анна Чен"
+              class="w-full h-full object-cover transition-transform duration-700"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-beige-50/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+          </div>
+          <h3 class="font-display text-xl font-light text-stone-800">Анна Чен</h3>
+          <p class="text-[11px] tracking-[0.15em] uppercase text-gold-400 mt-1">Старший эстетист</p>
+          <p class="text-xs font-light text-stone-400 mt-3 leading-relaxed max-w-[200px] mx-auto">Эксперт по HydraFacial и химическим пилингам</p>
+        </div>
+
+        <div class="fade-up delay-3 specialist-card group text-center">
+          <div class="relative overflow-hidden mb-6 aspect-[3/4] gold-border-thin bg-beige-100">
+            <img
+              src="https://images.unsplash.com/photo-1622253692010-333f2da6031b?auto=format&fit=crop&w=600&q=80"
+              alt="Д-р Амира Осипова"
+              class="w-full h-full object-cover transition-transform duration-700"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-beige-50/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+          </div>
+          <h3 class="font-display text-xl font-light text-stone-800">Амира Осипова</h3>
+          <p class="text-[11px] tracking-[0.15em] uppercase text-gold-400 mt-1">Специалист по контурингу</p>
+          <p class="text-xs font-light text-stone-400 mt-3 leading-relaxed max-w-[200px] mx-auto">Криолиполиз и RF-технологии</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== REVIEWS ===== -->
+  <section id="reviews" class="py-24 lg:py-36">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+
+      <div class="text-center mb-20">
+        <span class="fade-up text-[10px] tracking-[0.4em] uppercase text-gold-400">Отзывы</span>
+        <h2 class="fade-up delay-1 font-display text-4xl lg:text-6xl font-light mt-4 text-stone-800">Наши клиенты</h2>
+        <div class="fade-up delay-2 mx-auto mt-6 h-px w-16 bg-gold-300 line-reveal"></div>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+
+        <div class="fade-up review-card bg-white/60 backdrop-blur-sm p-10 gold-border-thin relative">
+          <svg class="w-8 h-8 text-blush-200 mb-4" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
+          <p class="font-light text-stone-600 leading-relaxed text-sm">
+            «Результат превзошёл все мои ожидания. У Елены настоящий художественный глаз — контуры лица выглядят естественно, без перегруза. Всё ощущение как в спа-ретрите.»
+          </p>
+          <div class="mt-8 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-blush-100 flex items-center justify-center">
+              <span class="font-display text-sm text-blush-400">К.М.</span>
+            </div>
+            <div>
+              <p class="text-xs font-light text-stone-700">Кристина М.</p>
+              <p class="text-[10px] text-stone-400">Клиент — дермальные филлеры</p>
+            </div>
+          </div>
+          <div class="flex gap-0.5 mt-3">
+            <svg class="w-3.5 h-3.5 text-gold-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3.5 h-3.5 text-gold-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3.5 h-3.5 text-gold-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3.5 h-3.5 text-gold-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3.5 h-3.5 text-gold-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+        </div>
+
+        <div class="fade-up delay-1 review-card bg-white/60 backdrop-blur-sm p-10 gold-border-thin relative">
+          <svg class="w-8 h-8 text-blush-200 mb-4" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
+          <p class="font-light text-stone-600 leading-relaxed text-sm">
+            «Я очень волновалась перед первой процедурой, но Анна сразу создала атмосферу полного доверия. После HydraFacial кожа сияла неделями. Я уже записалась на следующий сеанс.»
+          </p>
+          <div class="mt-8 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-blush-100 flex items-center justify-center">
+              <span class="font-display text-sm text-blush-400">А.Р.</span>
+            </div>
+            <div>
+              <p class="text-xs font-light text-stone-700">Алиса Р.</p>
+              <p class="text-[10px] text-stone-400">Клиент — HydraFacial</p>
+            </div>
+          </div>
+          <div class="flex gap-0.5 mt-3">
+            <svg class="w-3.5 h-3.5 text-gold-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3.5 h-3.5 text-gold-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3.5 h-3.5 text-gold-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3.5 h-3.5 text-gold-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3.5 h-3.5 text-gold-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+        </div>
+
+        <div class="fade-up delay-2 review-card bg-white/60 backdrop-blur-sm p-10 gold-border-thin relative">
+          <svg class="w-8 h-8 text-blush-200 mb-4" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
+          <p class="font-light text-stone-600 leading-relaxed text-sm">
+            «После летнего солнечного повреждения Софья разработала для меня персональный лазерный план, который преобразил мою кожу. Атмосфера клиники невероятно умиротворяющая — настоящая роскошь.»
+          </p>
+          <div class="mt-8 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-blush-100 flex items-center justify-center">
+              <span class="font-display text-sm text-blush-400">В.Д.</span>
+            </div>
+            <div>
+              <p class="text-xs font-light text-stone-700">Виктория Д.</p>
+              <p class="text-[10px] text-stone-400">Клиент — лазерные процедуры</p>
+            </div>
+          </div>
+          <div class="flex gap-0.5 mt-3">
+            <svg class="w-3.5 h-3.5 text-gold-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3.5 h-3.5 text-gold-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3.5 h-3.5 text-gold-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3.5 h-3.5 text-gold-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3.5 h-3.5 text-gold-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== INSTAGRAM FEED PLACEHOLDER ===== -->
+  <section id="instagram" class="py-24 lg:py-36 bg-blush-50">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+
+      <div class="text-center mb-16">
+        <span class="fade-up text-[10px] tracking-[0.4em] uppercase text-gold-400">Подписывайтесь</span>
+        <h2 class="fade-up delay-1 font-display text-4xl lg:text-6xl font-light mt-4 text-stone-800">
+          <span class="italic">@lumiere</span>.clinic
+        </h2>
+        <div class="fade-up delay-2 mx-auto mt-6 h-px w-16 bg-gold-300 line-reveal"></div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 lg:gap-3">
+        <div class="fade-up aspect-square bg-beige-100 gold-border-thin overflow-hidden group cursor-pointer relative">
+          <img src="https://images.unsplash.com/photo-1616393023503-aa8bcf718304?auto=format&fit=crop&w=400&q=80" alt="Процедура" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+          <div class="absolute inset-0 bg-blush-200/0 group-hover:bg-blush-200/30 transition-colors duration-500 flex items-center justify-center">
+            <svg class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          </div>
+        </div>
+        <div class="fade-up delay-1 aspect-square bg-beige-100 gold-border-thin overflow-hidden group cursor-pointer relative">
+          <img src="https://images.unsplash.com/photo-1515377965375-0e266c3e0e7f?auto=format&fit=crop&w=400&q=80" alt="Уход за кожей" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+          <div class="absolute inset-0 bg-blush-200/0 group-hover:bg-blush-200/30 transition-colors duration-500 flex items-center justify-center">
+            <svg class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          </div>
+        </div>
+        <div class="fade-up delay-2 aspect-square bg-beige-100 gold-border-thin overflow-hidden group cursor-pointer relative">
+          <img src="https://images.unsplash.com/photo-1596755389378-c31d21fd518c?auto=format&fit=crop&w=400&q=80" alt="Сыворотка" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+          <div class="absolute inset-0 bg-blush-200/0 group-hover:bg-blush-200/30 transition-colors duration-500 flex items-center justify-center">
+            <svg class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          </div>
+        </div>
+        <div class="fade-up delay-3 aspect-square bg-beige-100 gold-border-thin overflow-hidden group cursor-pointer relative">
+          <img src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=400&q=80" alt="Уход за лицом" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+          <div class="absolute inset-0 bg-blush-200/0 group-hover:bg-blush-200/30 transition-colors duration-500 flex items-center justify-center">
+            <svg class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          </div>
+        </div>
+        <div class="fade-up delay-4 aspect-square bg-beige-100 gold-border-thin overflow-hidden group cursor-pointer relative">
+          <img src="https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?auto=format&fit=crop&w=400&q=80" alt="Результаты" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+          <div class="absolute inset-0 bg-blush-200/0 group-hover:bg-blush-200/30 transition-colors duration-500 flex items-center justify-center">
+            <svg class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          </div>
+        </div>
+        <div class="fade-up delay-5 aspect-square bg-beige-100 gold-border-thin overflow-hidden group cursor-pointer relative">
+          <img src="https://images.unsplash.com/photo-1519125323398-675c0e7a2d49?auto=format&fit=crop&w=400&q=80" alt="Клиника" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+          <div class="absolute inset-0 bg-blush-200/0 group-hover:bg-blush-200/30 transition-colors duration-500 flex items-center justify-center">
+            <svg class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== BOOK APPOINTMENT FORM ===== -->
+  <section id="book" class="py-24 lg:py-36 relative overflow-hidden">
+    <div class="absolute inset-0 shimmer"></div>
+    <div class="relative z-10 max-w-2xl mx-auto px-6 lg:px-10">
+
+      <div class="text-center mb-12">
+        <span class="fade-up text-[10px] tracking-[0.4em] uppercase text-gold-400">Начните свой путь</span>
+        <h2 class="fade-up delay-1 font-display text-4xl lg:text-6xl font-light mt-4 text-stone-800">Запись на приём</h2>
+        <div class="fade-up delay-2 mx-auto mt-6 h-px w-16 bg-gold-300 line-reveal"></div>
+        <p class="fade-up delay-3 mt-8 text-sm font-light leading-relaxed text-stone-500 max-w-lg mx-auto">
+          Каждый визит начинается с личной консультации. Наши специалисты разработают индивидуальный план ухода, подобранный специально для вашей кожи.
+        </p>
+      </div>
+
+      <!-- Form -->
+      <form id="appointment-form" class="fade-up delay-4 space-y-5" novalidate>
+        <div class="grid sm:grid-cols-2 gap-5">
+          <div>
+            <input
+              type="text"
+              name="name"
+              placeholder="Ваше имя"
+              required
+              class="form-input w-full px-5 py-4 text-sm font-light text-stone-700 tracking-wide"
+            />
+          </div>
+          <div>
+            <input
+              type="tel"
+              name="phone"
+              placeholder="Телефон"
+              required
+              class="form-input w-full px-5 py-4 text-sm font-light text-stone-700 tracking-wide"
+            />
+          </div>
+        </div>
+
+        <div>
+          <input
+            type="email"
+            name="email"
+            placeholder="E-mail"
+            class="form-input w-full px-5 py-4 text-sm font-light text-stone-700 tracking-wide"
+          />
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-5">
+          <div>
+            <select name="service" required class="form-input w-full px-5 py-4 text-sm font-light text-stone-700 tracking-wide cursor-pointer">
+              <option value="" disabled selected>Выберите услугу</option>
+              <option value="hydrafacial">HydraFacial Deluxe</option>
+              <option value="microcurrent">Микротоковый лифтинг</option>
+              <option value="peel">Химический пилинг</option>
+              <option value="led">LED-терапия</option>
+              <option value="botox">Ботулинотерапия</option>
+              <option value="filler">Дермальный филлер</option>
+              <option value="lips">Увеличение губ</option>
+              <option value="profhilo">Profhilo — биоревитализация</option>
+              <option value="cryo">Криолиполиз</option>
+              <option value="rf">RF-лифтинг</option>
+              <option value="lymph">Лимфодренажный массаж</option>
+              <option value="ipl">IPL-фотопреображение</option>
+              <option value="laser">Фракционный лазер</option>
+              <option value="epilation">Лазерная эпиляция</option>
+            </select>
+          </div>
+          <div>
+            <input
+              type="date"
+              name="date"
+              placeholder="Желаемая дата"
+              class="form-input w-full px-5 py-4 text-sm font-light text-stone-700 tracking-wide"
+            />
+          </div>
+        </div>
+
+        <div>
+          <textarea
+            name="message"
+            rows="3"
+            placeholder="Комментарий или пожелания"
+            class="form-input w-full px-5 py-4 text-sm font-light text-stone-700 tracking-wide resize-none"
+          ></textarea>
+        </div>
+
+        <div class="pt-2">
+          <button
+            type="submit"
+            class="btn-gold w-full py-4 bg-gold-300 text-white text-xs tracking-[0.25em] uppercase font-light hover:bg-gold-400 transition-all duration-500"
+          >
+            Записаться на консультацию
+          </button>
+        </div>
+      </form>
+
+      <!-- Success Message -->
+      <div id="success-message" class="hidden text-center py-16">
+        <div class="flex justify-center mb-6">
+          <div class="success-checkmark">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#D4BC82" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path class="check-path" d="M5 12l5 5L19 7"/>
+            </svg>
+          </div>
+        </div>
+        <h3 class="font-display text-3xl lg:text-4xl font-light text-stone-800 form-success">Заявка отправлена</h3>
+        <p class="mt-4 text-sm font-light text-stone-500 leading-relaxed max-w-md mx-auto form-success" style="animation-delay: 0.15s">
+          Благодарим за доверие! Наш администратор свяжется с вами<br class="hidden sm:block" /> в ближайшее время для подтверждения записи.
+        </p>
+        <div class="mt-8 form-success" style="animation-delay: 0.3s">
+          <button
+            id="reset-form-btn"
+            class="px-8 py-3 gold-border text-xs tracking-[0.2em] uppercase font-light text-gold-400 hover:bg-gold-300 hover:text-white transition-all duration-500"
+          >
+            Отправить ещё
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="bg-beige-100 border-t border-gold-200/40 py-16">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
+        <div>
+          <span class="font-display text-2xl font-light tracking-[0.25em] text-gold-400">LUMIÈRE</span>
+          <p class="mt-4 text-xs font-light leading-relaxed text-stone-400">
+            Клиника эстетической косметологии, посвящённая раскрытию вашей естественной красоты через мастерские, научно обоснованные процедуры.
+          </p>
+        </div>
+        <div>
+          <h4 class="text-[10px] tracking-[0.3em] uppercase text-gold-400 mb-4">Посетите нас</h4>
+          <p class="text-xs font-light leading-relaxed text-stone-500">
+            ул. Красоты, 42<br/>
+            Москва, 123001<br/>
+            Россия
+          </p>
+        </div>
+        <div>
+          <h4 class="text-[10px] tracking-[0.3em] uppercase text-gold-400 mb-4">Часы работы</h4>
+          <p class="text-xs font-light leading-relaxed text-stone-500">
+            Пн — Пт: 9:00 — 20:00<br/>
+            Суббота: 10:00 — 18:00<br/>
+            Воскресенье: выходной
+          </p>
+        </div>
+        <div>
+          <h4 class="text-[10px] tracking-[0.3em] uppercase text-gold-400 mb-4">Связь</h4>
+          <div class="flex gap-4 mt-1">
+            <a href="#" class="w-9 h-9 gold-border-thin flex items-center justify-center text-gold-400 hover:bg-gold-300 hover:text-white transition-all duration-300" aria-label="Instagram">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+            </a>
+            <a href="#" class="w-9 h-9 gold-border-thin flex items-center justify-center text-gold-400 hover:bg-gold-300 hover:text-white transition-all duration-300" aria-label="Telegram">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.504-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+            </a>
+            <a href="#" class="w-9 h-9 gold-border-thin flex items-center justify-center text-gold-400 hover:bg-gold-300 hover:text-white transition-all duration-300" aria-label="WhatsApp">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="mt-16 pt-8 border-t border-gold-200/30 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <p class="text-[10px] tracking-[0.15em] uppercase text-stone-400">&copy; 2026 Клиника Lumière. Все права защищены.</p>
+        <div class="flex gap-6">
+          <a href="#" class="text-[10px] tracking-[0.15em] uppercase text-stone-400 hover:text-gold-400 transition-colors">Конфиденциальность</a>
+          <a href="#" class="text-[10px] tracking-[0.15em] uppercase text-stone-400 hover:text-gold-400 transition-colors">Условия</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== JAVASCRIPT ===== -->
+  <script>
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
+    );
+
+    document.querySelectorAll('.fade-up, .line-reveal').forEach((el) => {
+      observer.observe(el);
+    });
+
+    const navbar = document.getElementById('navbar');
+
+    window.addEventListener('scroll', () => {
+      const currentScroll = window.scrollY;
+      if (currentScroll > 80) {
+        navbar.classList.add('bg-beige-50/90', 'backdrop-blur-md', 'shadow-sm');
+        navbar.style.borderBottom = '0.5px solid rgba(212, 188, 130, 0.3)';
+      } else {
+        navbar.classList.remove('bg-beige-50/90', 'backdrop-blur-md', 'shadow-sm');
+        navbar.style.borderBottom = 'none';
+      }
+    });
+
+    const mobileToggle = document.getElementById('mobile-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const bar1 = document.getElementById('bar1');
+    const bar2 = document.getElementById('bar2');
+    const bar3 = document.getElementById('bar3');
+    let menuOpen = false;
+
+    mobileToggle.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      if (menuOpen) {
+        mobileMenu.style.maxHeight = mobileMenu.scrollHeight + 'px';
+        bar1.style.transform = 'rotate(45deg) translate(4px, 4px)';
+        bar2.style.opacity = '0';
+        bar3.style.transform = 'rotate(-45deg) translate(4px, -4px)';
+      } else {
+        mobileMenu.style.maxHeight = '0';
+        bar1.style.transform = '';
+        bar2.style.opacity = '1';
+        bar3.style.transform = '';
+      }
+    });
+
+    document.querySelectorAll('.mobile-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        menuOpen = false;
+        mobileMenu.style.maxHeight = '0';
+        bar1.style.transform = '';
+        bar2.style.opacity = '1';
+        bar3.style.transform = '';
+      });
+    });
+
+    const form = document.getElementById('appointment-form');
+    const successMessage = document.getElementById('success-message');
+    const resetBtn = document.getElementById('reset-form-btn');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    let isSubmitting = false;
+
+    function highlightField(field) {
+      field.focus();
+      field.style.borderColor = '#E8909E';
+      setTimeout(() => { field.style.borderColor = ''; }, 2000);
+    }
+
+    function setSubmitting(state) {
+      isSubmitting = state;
+      submitBtn.disabled = state;
+      submitBtn.style.opacity = state ? '0.6' : '1';
+      submitBtn.style.cursor = state ? 'not-allowed' : 'pointer';
+      submitBtn.textContent = state ? 'Отправка...' : 'Записаться на консультацию';
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isSubmitting) return;
+
+      const nameVal = form.querySelector('[name="name"]').value.trim();
+      const phoneVal = form.querySelector('[name="phone"]').value.trim();
+      const serviceVal = form.querySelector('[name="service"]').value;
+
+      if (!nameVal) { highlightField(form.querySelector('[name="name"]')); return; }
+      if (!phoneVal) { highlightField(form.querySelector('[name="phone"]')); return; }
+      if (!serviceVal) { highlightField(form.querySelector('[name="service"]')); return; }
+
+      const payload = {
+        name: nameVal,
+        phone: phoneVal,
+        email: form.querySelector('[name="email"]').value.trim(),
+        service: serviceVal,
+        date: form.querySelector('[name="date"]').value,
+        message: form.querySelector('[name="message"]').value.trim(),
+      };
+
+      setSubmitting(true);
+
+      try {
+        const response = await fetch('/api/telegram', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+          let errMsg = 'Ошибка сервера. Попробуйте позже.';
+          try {
+            const errData = await response.json();
+            if (errData.error) errMsg = errData.error;
+          } catch {}
+          throw new Error(errMsg);
+        }
+
+        const data = await response.json();
+        if (!data.ok) {
+          throw new Error(data.error || 'Неизвестная ошибка');
+        }
+
+        form.style.opacity = '0';
+        form.style.transform = 'translateY(-20px)';
+        form.style.transition = 'all 0.5s cubic-bezier(0.22, 1, 0.36, 1)';
+
+        setTimeout(() => {
+          form.classList.add('hidden');
+          successMessage.classList.remove('hidden');
+        }, 500);
+
+      } catch (err) {
+        console.error('Form submission error:', err);
+        const dateField = form.querySelector('[name="date"]');
+        const originalBorder = dateField.style.borderColor;
+        const errNotice = document.createElement('div');
+        errNotice.className = 'form-success';
+        errNotice.style.cssText = 'color:#E8909E;font-size:12px;text-align:center;margin-top:12px;font-weight:300;';
+        errNotice.textContent = err.message || 'Не удалось отправить заявку. Попробуйте позже.';
+        submitBtn.parentNode.appendChild(errNotice);
+        setTimeout(() => errNotice.remove(), 5000);
+      } finally {
+        setSubmitting(false);
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      successMessage.classList.add('hidden');
+      form.reset();
+      form.classList.remove('hidden');
+      form.style.opacity = '1';
+      form.style.transform = 'translateY(0)';
+    });
+  </script>
+
+</body>
+</html>
